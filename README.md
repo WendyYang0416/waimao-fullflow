@@ -98,7 +98,7 @@ waimao-fullflow/
 # 安装依赖
 npm install
 
-# 启动开发服务器（http://127.0.0.1:5173）
+# 启动开发服务器（http://127.0.0.1:5180）
 npm run dev
 
 # 类型检查
@@ -184,7 +184,7 @@ export async function deleteCustomer(id: string): Promise<void> {
 
 ### 启动与构建
 - [ ] `npm install` 成功，无依赖冲突
-- [ ] `npm run dev` 启动后 `http://127.0.0.1:5173` 可访问
+- [ ] `npm run dev` 启动后 `http://127.0.0.1:5180` 可访问
 - [ ] `npm run typecheck` 通过（strict + noUnusedLocals）
 - [ ] `npm run build` 成功，产出 `dist/`
 - [ ] `npm run preview` 可正常预览生产构建

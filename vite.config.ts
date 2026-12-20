@@ -11,7 +11,9 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5173,
+    // 固定 5180：5173 常被本机其他项目占用，strictPort 可避免 Vite 自动顺延导致地址漂移
+    port: 5180,
+    strictPort: true,
     host: '127.0.0.1',
   },
   build: {
