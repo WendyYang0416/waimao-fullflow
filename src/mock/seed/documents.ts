@@ -1,0 +1,68 @@
+import type { TradeDocument } from '@/types';
+
+/** 已存在的单证记录：新订单初始为空，首次生成后写入 mock 库 */
+export const seedDocuments: TradeDocument[] = [
+  {
+    id: 'doc-01',
+    orderId: 'ord-1',
+    type: 'ci',
+    status: 'confirmed',
+    docNo: 'CI-2026-1001',
+    generatedAt: '2026-12-06',
+    confirmedAt: '2026-12-07',
+  },
+  {
+    id: 'doc-02',
+    orderId: 'ord-1',
+    type: 'pl',
+    status: 'generated',
+    docNo: 'PL-2026-1001',
+    generatedAt: '2026-12-06',
+  },
+  {
+    id: 'doc-03',
+    orderId: 'ord-2',
+    type: 'pi',
+    status: 'exported',
+    docNo: 'PI-2026-1002',
+    generatedAt: '2026-12-02',
+    confirmedAt: '2026-12-03',
+    exportedAt: '2026-12-04',
+  },
+  {
+    id: 'doc-04',
+    orderId: 'ord-2',
+    type: 'ci',
+    status: 'confirmed',
+    docNo: 'CI-2026-1002',
+    generatedAt: '2026-12-03',
+    confirmedAt: '2026-12-04',
+  },
+  {
+    id: 'doc-05',
+    orderId: 'ord-2',
+    type: 'pl',
+    status: 'generated',
+    docNo: 'PL-2026-1002',
+    generatedAt: '2026-12-03',
+  },
+  {
+    id: 'doc-06',
+    orderId: 'ord-8',
+    type: 'ci',
+    status: 'exported',
+    docNo: 'CI-2026-1008',
+    generatedAt: '2026-12-04',
+    confirmedAt: '2026-12-05',
+    exportedAt: '2026-12-06',
+  },
+  {
+    id: 'doc-07',
+    orderId: 'ord-8',
+    type: 'bl',
+    status: 'confirmed',
+    docNo: 'BL-2026-1008',
+    generatedAt: '2026-12-05',
+    confirmedAt: '2026-12-06',
+  },
+];

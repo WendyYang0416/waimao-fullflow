@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  /* 主色色阶默认值，运行时由设置页的主色覆盖 */
+  --brand-50: #eff4ff;
+  --brand-100: #dbe6fe;
+  --brand-200: #bfd3fe;
+  --brand-500: #2563eb;
+  --brand-600: #2563eb;
+  --brand-700: #1d4fd8;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+/* Tailwind preflight 已关闭，这里补齐必要的基础重置，避免与 Ant Design 冲突 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: #f5f7fb;
+  color: #0f172a;
+  font-family:
+    Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+    'Noto Sans Arabic', 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 统一的细滚动条，贴合浅色后台风格 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d5deea;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b9c6d8;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 阿语 RTL 下，电话、邮箱、英文地址等字段强制 LTR 输入（覆盖 antd 的 -rtl 样式） */
+.force-ltr,
+.force-ltr .ant-input {
+  direction: ltr !important;
+}
+
+/* 单证打印：只输出纸张区域，隐藏侧栏、抽屉与按钮 */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .doc-print-area,
+  .doc-print-area * {
+    visibility: visible;
+  }
+
+  .doc-print-area {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    box-shadow: none;
+    color: #000;
+  }
+
+  @page {
+    margin: 12mm;
+  }
+}
