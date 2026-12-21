@@ -14,6 +14,8 @@ interface StatCardProps {
   deltaLabel?: string;
   hint?: ReactNode;
   loading?: boolean;
+  /** 点击回调，传入后整张卡片变为可点击 */
+  onClick?: () => void;
 }
 
 /** 工作台 KPI 卡片 */
@@ -26,13 +28,20 @@ export default function StatCard({
   deltaLabel,
   hint,
   loading = false,
+  onClick,
 }: StatCardProps) {
   const palette = STATUS_PALETTE[tone];
   const positive = (delta ?? 0) >= 0;
+  const clickable = Boolean(onClick);
 
   return (
     <Card
-      className="!rounded-2xl !border-[#E8EDF5] transition-shadow hover:!shadow-card"
+      onClick={onClick}
+      className={
+        clickable
+          ? '!cursor-pointer !rounded-2xl !border-[#E8EDF5] transition-all hover:!shadow-card hover:!border-brand-300'
+          : '!rounded-2xl !border-[#E8EDF5] transition-shadow hover:!shadow-card'
+      }
       styles={{ body: { padding: 18 } }}
     >
       <div className="flex items-start justify-between gap-3">

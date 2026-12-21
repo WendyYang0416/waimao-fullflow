@@ -1,5 +1,5 @@
 import { DownloadOutlined, PrinterOutlined } from '@ant-design/icons';
-import { App, Button, Card, Drawer, Skeleton } from 'antd';
+import { App, Button, Card, Drawer, Form, Input, Skeleton } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
 import {
   generateDocument,
@@ -13,7 +13,7 @@ import ErrorState from '@/components/common/ErrorState';
 import PageHeader from '@/components/common/PageHeader';
 import StatusTag from '@/components/common/StatusTag';
 import DocTypeCard from '@/components/documents/DocTypeCard';
-import DocumentPaper from '@/components/documents/DocumentPaper';
+import DocumentPaper, { type DocOverrides } from '@/components/documents/DocumentPaper';
 import OrderPicker from '@/components/documents/OrderPicker';
 import { DOC_LABEL_KEY, DOC_META } from '@/components/documents/docMeta';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -32,6 +32,7 @@ export default function DocumentsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [previewType, setPreviewType] = useState<DocType | null>(null);
   const [busyType, setBusyType] = useState<DocType | null>(null);
+  const [overrides, setOverrides] = useState<DocOverrides>({});
 
   const slotsQuery = useAsyncData<DocumentSlot[]>(
     () => (selectedId ? getDocumentSlots(selectedId) : Promise.resolve([])),
@@ -59,6 +60,7 @@ export default function DocumentsPage() {
   const handleSelectOrder = (id: string) => {
     setSelectedId(id);
     setPreviewType(null);
+    setOverrides({});
   };
 
   const handleGenerate = async (type: DocType) => {
@@ -169,6 +171,93 @@ export default function DocumentsPage() {
                   </div>
                 </Card>
 
+                <Card className="!rounded-2xl !border-[#E8EDF5]" styles={{ body: { padding: 16 } }}>
+                  <div className="mb-3">
+                    <div className="text-[14px] font-semibold text-ink-900">
+                      {t('docs.editableTitle')}
+                    </div>
+                    <div className="mt-0.5 text-[12px] text-ink-500">{t('docs.editableHint')}</div>
+                  </div>
+                  <Form layout="vertical" className="force-ltr" requiredMark={false}>
+                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
+                      <Form.Item label={t('docs.field.incoterm')}>
+                        <Input
+                          value={overrides.incoterm}
+                          onChange={(e) => setOverrides((s) => ({ ...s, incoterm: e.target.value }))}
+                          placeholder={selectedOrder?.incoterm}
+                        />
+                      </Form.Item>
+                      <Form.Item label={t('docs.field.pol')}>
+                        <Input
+                          value={overrides.portOfLoading}
+                          onChange={(e) => setOverrides((s) => ({ ...s, portOfLoading: e.target.value }))}
+                          placeholder="Ningbo, China"
+                        />
+                      </Form.Item>
+                      <Form.Item label={t('docs.field.pod')}>
+                        <Input
+                          value={overrides.portOfDischarge}
+                          onChange={(e) => setOverrides((s) => ({ ...s, portOfDischarge: e.target.value }))}
+                          placeholder={selectedOrder?.destinationPort}
+                        />
+                      </Form.Item>
+                      <Form.Item label={t('docs.field.etd')}>
+                        <Input
+                          value={overrides.etd}
+                          onChange={(e) => setOverrides((s) => ({ ...s, etd: e.target.value }))}
+                          placeholder={formatDate(selectedOrder?.etd ?? '')}
+                        />
+                      </Form.Item>
+                      <Form.Item label={t('docs.field.vessel')}>
+                        <Input
+                          value={overrides.vessel}
+                          onChange={(e) => setOverrides((s) => ({ ...s, vessel: e.target.value }))}
+                          placeholder="MSC ARIES V.245E"
+                        />
+                      </Form.Item>
+                      <Form.Item label={t('docs.field.containerNo')}>
+                        <Input
+                          value={overrides.containerNo}
+                          onChange={(e) => setOverrides((s) => ({ ...s, containerNo: e.target.value }))}
+                          placeholder="MSCU 4521 8890 · 40HQ"
+                        />
+                      </Form.Item>
+                      <Form.Item label={t('docs.field.paymentTerms')}>
+                        <Input
+                          value={overrides.paymentTerms}
+                          onChange={(e) => setOverrides((s) => ({ ...s, paymentTerms: e.target.value }))}
+                          placeholder="30% T/T in advance..."
+                        />
+                      </Form.Item>
+                      <Form.Item label={t('docs.field.remarks')}>
+                        <Input
+                          value={overrides.remarks}
+                          onChange={(e) => setOverrides((s) => ({ ...s, remarks: e.target.value }))}
+                          placeholder="Valid for 30 days..."
+                        />
+                      </Form.Item>
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                      <Form.Item label={t('docs.field.bankDetails')}>
+                        <Input.TextArea
+                          rows={2}
+                          value={overrides.bankDetails}
+                          onChange={(e) => setOverrides((s) => ({ ...s, bankDetails: e.target.value }))}
+                          placeholder="Bank of China, Ningbo Branch&#10;SWIFT: BKCHCNBJ950"
+                        />
+                      </Form.Item>
+                      <Form.Item label={t('docs.field.declaration')}>
+                        <Input.TextArea
+                          rows={2}
+                          value={overrides.declaration}
+                          onChange={(e) => setOverrides((s) => ({ ...s, declaration: e.target.value }))}
+                          placeholder="We hereby certify..."
+                        />
+                      </Form.Item>
+                    </div>
+                  </Form>
+                </Card>
+
                 {slotsQuery.error ? (
                   <Card className="!rounded-2xl !border-[#E8EDF5]">
                     <ErrorState message={slotsQuery.error} onRetry={refresh} />
@@ -244,6 +333,7 @@ export default function DocumentsPage() {
               type={previewType}
               order={selectedOrder}
               docNo={previewDoc.docNo}
+              overrides={overrides}
             />
           </div>
         ) : null}

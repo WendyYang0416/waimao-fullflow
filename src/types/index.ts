@@ -82,6 +82,18 @@ export interface OrderItem {
   quantity: number;
   unitPrice: number;
   amount: number;
+  /** 箱规：长（cm） */
+  lengthCm?: number;
+  /** 箱规：宽（cm） */
+  widthCm?: number;
+  /** 箱规：高（cm） */
+  heightCm?: number;
+  /** 体积 CBM = 长 * 宽 * 高 * 0.000001 */
+  cbm?: number;
+  /** 毛重 G.W.（kg） */
+  grossWeight?: number;
+  /** 备注 */
+  remark?: string;
 }
 
 export interface Order {
@@ -99,6 +111,10 @@ export interface Order {
   paidAmount: number;
   destinationPort: string;
   createdAt: string;
+  /** 定金（deposit） */
+  deposit?: number;
+  /** 收货日期（delivery/receipt date） */
+  deliveryDate?: string;
 }
 
 /** 单证类型：商业发票 / 装箱单 / 形式发票 / 提单 / 原产地证 / 报关要素 */

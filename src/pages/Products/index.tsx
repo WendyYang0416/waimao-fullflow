@@ -1,10 +1,12 @@
-import { PictureOutlined, SearchOutlined } from '@ant-design/icons';
+import { PictureOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import { Button, Card, Input, Select, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
+import { useState } from 'react';
 import { getProductFilters, getProducts, type ProductQuery } from '@/api/products';
 import EmptyState from '@/components/common/EmptyState';
 import ErrorState from '@/components/common/ErrorState';
 import PageHeader from '@/components/common/PageHeader';
+import ProductFormDrawer from '@/components/products/ProductFormDrawer';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useTableQuery } from '@/hooks/useTableQuery';
 import { useI18n } from '@/i18n';
@@ -16,6 +18,7 @@ export default function ProductsPage() {
   const { t, locale } = useI18n();
   const query = useTableQuery<Product, ProductQuery>(getProducts, { page: 1, pageSize: 10 });
   const { data: filters } = useAsyncData(getProductFilters, []);
+  const [formOpen, setFormOpen] = useState(false);
 
   const columns: ColumnsType<Product> = [
     {
@@ -110,7 +113,15 @@ export default function ProductsPage() {
 
   return (
     <div>
-      <PageHeader title={t('nav.products')} subtitle={t('page.products.subtitle')} />
+      <PageHeader
+        title={t('nav.products')}
+        subtitle={t('page.products.subtitle')}
+        extra={
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setFormOpen(true)}>
+            {t('products.new')}
+          </Button>
+        }
+      />
 
       <Card className="!rounded-2xl !border-[#E8EDF5]" styles={{ body: { padding: 0 } }}>
         <div className="flex flex-wrap items-center gap-2 border-b border-[#EFF3F8] px-4 py-3">
@@ -170,6 +181,7 @@ export default function ProductsPage() {
           />
         )}
       </Card>
+      <ProductFormDrawer open={formOpen} onClose={() => setFormOpen(false)} onCreated={query.reload} />
     </div>
   );
 }

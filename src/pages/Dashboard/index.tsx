@@ -1,4 +1,5 @@
 import { Card, Skeleton } from 'antd';
+import { useNavigate } from 'react-router-dom';
 import { getDashboard, toggleTodo } from '@/api/dashboard';
 import CountryPieChart from '@/components/charts/CountryPieChart';
 import PaymentTrendChart from '@/components/charts/PaymentTrendChart';
@@ -22,6 +23,7 @@ const ChartSkeleton = () => (
 /** 工作台：问候 + KPI + 三张图表 + 待办 + 最近订单/客户 */
 export default function DashboardPage() {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const { data, loading, error, reload, setData } = useAsyncData(getDashboard, []);
 
   const todoCount = data ? data.todos.filter((todo) => !todo.done).length : 0;
@@ -50,7 +52,7 @@ export default function DashboardPage() {
         </Card>
       ) : (
         <div className="flex flex-col gap-4">
-          <KpiGrid summary={data?.summary} loading={loading && !data} />
+          <KpiGrid summary={data?.summary} loading={loading && !data} onNavigate={navigate} />
 
           <div className="grid gap-4 xl:grid-cols-3">
             <SectionCard

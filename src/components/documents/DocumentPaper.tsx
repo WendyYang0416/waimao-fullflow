@@ -9,6 +9,22 @@ interface DocumentPaperProps {
   type: DocType;
   order: Order;
   docNo?: string;
+  /** 用户自行填写的字段（除抬头、地址、商品信息外均可覆写） */
+  overrides?: DocOverrides;
+}
+
+/** 单证可编辑字段：未提供时回退到订单/默认值 */
+export interface DocOverrides {
+  incoterm?: string;
+  portOfLoading?: string;
+  portOfDischarge?: string;
+  etd?: string;
+  vessel?: string;
+  containerNo?: string;
+  paymentTerms?: string;
+  bankDetails?: string;
+  declaration?: string;
+  remarks?: string;
 }
 
 const cartonsOf = (qty: number) => Math.ceil(qty / 24);
@@ -26,7 +42,7 @@ const Field = ({ label, value }: { label: string; value: ReactNode }) => (
  * 单证纸张预览
  * 正式外贸单证统一以英文出具，故模板文案固定英文；货币、数量、金额来自订单数据。
  */
-export default function DocumentPaper({ type, order, docNo }: DocumentPaperProps) {
+export default function DocumentPaper({ type, order, docNo, overrides }: DocumentPaperProps) {
   const company = useAppStore((state) => state.company);
   // 兼容旧版本持久化数据（无 addressEn）
   const companyAddressEn = company.addressEn || company.address;
@@ -34,6 +50,24 @@ export default function DocumentPaper({ type, order, docNo }: DocumentPaperProps
   const title = DOC_META[type].en;
   const today = formatDate(new Date().toISOString().slice(0, 10));
   const itemCount = order.items.length;
+
+  // 可编辑字段：用户填写则优先，否则用订单/默认值
+  const incoterm = overrides?.incoterm || order.incoterm;
+  const portOfLoading = overrides?.portOfLoading || 'Ningbo, China';
+  const portOfDischarge = overrides?.portOfDischarge || order.destinationPort;
+  const etd = overrides?.etd || formatDate(order.etd);
+  const vessel = overrides?.vessel || 'MSC ARIES V.245E';
+  const containerNo = overrides?.containerNo || 'MSCU 4521 8890 · 40HQ';
+  const paymentTerms = overrides?.paymentTerms || '30% T/T in advance, 70% against copy of B/L.';
+  const bankDetails =
+    overrides?.bankDetails ||
+    'Bank of China, Ningbo Branch\nSWIFT: BKCHCNBJ950 · A/C: 3901 5588 0012 345';
+  const declaration =
+    overrides?.declaration ||
+    'We hereby certify that the information stated in this invoice is true and correct and that the goods are of Chinese origin.';
+  const remarks =
+    overrides?.remarks ||
+    'This proforma invoice is valid for 30 days from the date of issue.\nPayment: 30% T/T deposit, balance before shipment.\nLead time: 25–30 days after deposit received.';
 
   const table = (head: string[], rows: ReactNode[][]) => (
     <table className="mt-3 w-full border-collapse text-[11px]">
@@ -178,17 +212,13 @@ export default function DocumentPaper({ type, order, docNo }: DocumentPaperProps
         <div className="mt-4 grid grid-cols-2 gap-4 border-t border-slate-200 pt-3 text-[10.5px] text-slate-600">
           <div>
             <div className="font-semibold text-slate-700">Payment Terms</div>
-            <div>30% T/T in advance, 70% against copy of B/L.</div>
+            <div style={{ whiteSpace: 'pre-line' }}>{paymentTerms}</div>
             <div className="mt-2 font-semibold text-slate-700">Bank Details</div>
-            <div>Bank of China, Ningbo Branch</div>
-            <div>SWIFT: BKCHCNBJ950 · A/C: 3901 5588 0012 345</div>
+            <div style={{ whiteSpace: 'pre-line' }}>{bankDetails}</div>
           </div>
           <div>
             <div className="font-semibold text-slate-700">Declaration</div>
-            <div>
-              We hereby certify that the information stated in this invoice is true and correct and
-              that the goods are of Chinese origin.
-            </div>
+            <div>{declaration}</div>
           </div>
         </div>
       );
@@ -198,9 +228,7 @@ export default function DocumentPaper({ type, order, docNo }: DocumentPaperProps
       return (
         <div className="mt-4 border-t border-slate-200 pt-3 text-[10.5px] text-slate-600">
           <div className="font-semibold text-slate-700">Remarks</div>
-          <div>This proforma invoice is valid for 30 days from the date of issue.</div>
-          <div>Payment: 30% T/T deposit, balance before shipment.</div>
-          <div>Lead time: 25–30 days after deposit received.</div>
+          <div style={{ whiteSpace: 'pre-line' }}>{remarks}</div>
         </div>
       );
     }
@@ -244,7 +272,7 @@ export default function DocumentPaper({ type, order, docNo }: DocumentPaperProps
         <div>
           <div className="font-semibold text-slate-700">Declaration Elements</div>
           <div>Trade mode: General trade · Currency: {currency}</div>
-          <div>Country of origin: CHINA · Destination: {order.destinationPort}</div>
+          <div>Country of origin: CHINA · Destination: {portOfDischarge}</div>
         </div>
         <div>
           <div className="font-semibold text-slate-700">Supervision Mode</div>
@@ -303,16 +331,16 @@ export default function DocumentPaper({ type, order, docNo }: DocumentPaperProps
       </div>
 
       <div className="mt-4 grid grid-cols-4 gap-4 border-y border-slate-200 py-3">
-        <Field label="Incoterm" value={order.incoterm} />
-        <Field label="Port of loading" value="Ningbo, China" />
-        <Field label="Port of discharge" value={order.destinationPort} />
-        <Field label="ETD" value={formatDate(order.etd)} />
+        <Field label="Incoterm" value={incoterm} />
+        <Field label="Port of loading" value={portOfLoading} />
+        <Field label="Port of discharge" value={portOfDischarge} />
+        <Field label="ETD" value={etd} />
       </div>
 
       {type === 'bl' ? (
         <div className="mt-3 grid grid-cols-3 gap-4">
-          <Field label="Vessel / Voyage" value="MSC ARIES V.245E" />
-          <Field label="Container No." value="MSCU 4521 8890 · 40HQ" />
+          <Field label="Vessel / Voyage" value={vessel} />
+          <Field label="Container No." value={containerNo} />
           <Field label="B/L No." value={docNo ?? '—'} />
         </div>
       ) : null}

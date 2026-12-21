@@ -1,4 +1,4 @@
-import { EyeOutlined, SearchOutlined } from '@ant-design/icons';
+import { EyeOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons';
 import { Button, Card, Input, Select, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useState } from 'react';
@@ -7,6 +7,7 @@ import EmptyState from '@/components/common/EmptyState';
 import ErrorState from '@/components/common/ErrorState';
 import PageHeader from '@/components/common/PageHeader';
 import StatusTag from '@/components/common/StatusTag';
+import OrderCreateDrawer from '@/components/orders/OrderCreateDrawer';
 import OrderDetailDrawer from '@/components/orders/OrderDetailDrawer';
 import { useTableQuery } from '@/hooks/useTableQuery';
 import { useI18n } from '@/i18n';
@@ -20,6 +21,7 @@ export default function OrdersPage() {
   const { t, locale } = useI18n();
   const query = useTableQuery<Order, OrderQuery>(getOrders, { page: 1, pageSize: 10 });
   const [activeOrder, setActiveOrder] = useState<Order | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
 
   const columns: ColumnsType<Order> = [
     {
@@ -110,7 +112,15 @@ export default function OrdersPage() {
 
   return (
     <div>
-      <PageHeader title={t('nav.orders')} subtitle={t('page.orders.subtitle')} />
+      <PageHeader
+        title={t('nav.orders')}
+        subtitle={t('page.orders.subtitle')}
+        extra={
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
+            {t('orders.new')}
+          </Button>
+        }
+      />
 
       <Card className="!rounded-2xl !border-[#E8EDF5]" styles={{ body: { padding: 0 } }}>
         <div className="flex flex-wrap items-center gap-2 border-b border-[#EFF3F8] px-4 py-3">
@@ -173,6 +183,7 @@ export default function OrdersPage() {
         open={Boolean(activeOrder)}
         onClose={() => setActiveOrder(null)}
       />
+      <OrderCreateDrawer open={createOpen} onClose={() => setCreateOpen(false)} onCreated={query.reload} />
     </div>
   );
 }

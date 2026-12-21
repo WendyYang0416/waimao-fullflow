@@ -1,6 +1,7 @@
 import { db } from '@/mock/db';
 import { clone, delay, includesKeyword, paginate } from '@/mock/helpers';
 import type { PageQuery, PageResult, Product } from '@/types';
+import { ApiError } from './http';
 
 export interface ProductQuery extends PageQuery {
   category?: string;
@@ -66,4 +67,21 @@ export async function getProductFilters(): Promise<{
 export async function getAllProducts(): Promise<Product[]> {
   await delay(120);
   return clone(db.products);
+}
+
+/** 产品表单提交载荷 */
+export type ProductInput = Omit<Product, 'id'>;
+
+/** 新建产品：编码（sku）唯一 */
+export async function createProduct(input: ProductInput): Promise<Product> {
+  await delay();
+  const duplicated = db.products.some((product) => product.sku.toLowerCase() === input.sku.toLowerCase());
+  if (duplicated) throw new ApiError('该编码已存在', 409);
+
+  const product: Product = {
+    ...input,
+    id: `p-${Date.now()}`,
+  };
+  db.products.unshift(product);
+  return clone(product);
 }
